@@ -1,0 +1,29 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "15672:15672" # management ( UI web quan ly )  
+      - "5672:5672"   # giao thuc AMQP ( cho produce va consume ket noi voi MQ )
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
+  producer:
+    build:
+      context: .
+      dockerfile: src/Producer/Dockerfile
+    environment:
+      RABBIT_HOST: rabbitmq
+      RABBIT_QUEUE: demo-queue
+    depends_on:
+      - rabbitmq
+
+  consumer:
+    build:
+      context: .
+      dockerfile: src/Consumer/Dockerfile
+    environment:
+      RABBIT_HOST: rabbitmq
+      RABBIT_QUEUE: demo-queue
+    depends_on:
+      - rabbitmq
